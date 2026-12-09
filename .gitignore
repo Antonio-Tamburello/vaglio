@@ -1,0 +1,32 @@
+# Secrets: never in git. Only .env.example is tracked.
+.env
+.env.*
+!.env.example
+
+# Personal study notes (Italian), never part of the repository
+docs/
+
+# Downloads, vector caches and run outputs: rebuilt by `vaglio ingest` and friends
+data/
+
+# The old v0 code, kept locally until it is deleted by hand
+_to_delete/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# Claude Code: personal settings and the one-shot /quick flag stay local
+.claude/settings.local.json
+.claude/.quick
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,12 @@
+# Weekly update proposals for dependencies and GitHub Actions, grouped to keep
+# the number of pull requests low. Nothing is merged automatically.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      python: { patterns: ["*"] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }

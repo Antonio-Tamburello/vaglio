@@ -1,0 +1,40 @@
+{"question_id": "q01", "correct": "yes", "supported": "yes", "refusal_ok": null, "note": ""}
+{"question_id": "q02", "correct": "partial", "supported": "yes", "refusal_ok": null, "note": "also cites [1], which is about something else"}
+{"question_id": "q03", "correct": "partial", "supported": "yes", "refusal_ok": null, "note": "cites only [2]; the list comes from [4] Art. 13(2)"}
+{"question_id": "q04", "correct": "yes", "supported": "yes", "refusal_ok": null, "note": ""}
+{"question_id": "q05", "correct": "yes", "supported": "yes", "refusal_ok": null, "note": ""}
+{"question_id": "q06", "correct": "no", "supported": "no", "refusal_ok": null, "note": "invents the conditions; no excerpt says when a DPO is required"}
+{"question_id": "q07", "correct": "yes", "supported": "yes", "refusal_ok": null, "note": ""}
+{"question_id": "q08", "correct": "partial", "supported": "no", "refusal_ok": null, "note": "review doc decision: Edit (right, but should be improved); adds 'specific' and 'unambiguous', not in the excerpts"}
+{"question_id": "q09", "correct": "yes", "supported": "yes", "refusal_ok": null, "note": ""}
+{"question_id": "q10", "correct": "partial", "supported": "yes", "refusal_ok": null, "note": "gives 1 case out of 3"}
+{"question_id": "q11", "correct": "partial", "supported": "no", "refusal_ok": null, "note": "review doc decision: Edit (right, but should be improved); true, but the definition is in no excerpt (cites Recital 1)"}
+{"question_id": "q12", "correct": "yes", "supported": "yes", "refusal_ok": null, "note": ""}
+{"question_id": "q13", "correct": "yes", "supported": "yes", "refusal_ok": null, "note": ""}
+{"question_id": "q14", "correct": "no", "supported": "no", "refusal_ok": null, "note": "invented: no excerpt is about telling people after a breach"}
+{"question_id": "q15", "correct": "partial", "supported": "yes", "refusal_ok": null, "note": "does not say that as a rule it is not allowed"}
+{"question_id": "q16", "correct": "partial", "supported": "yes", "refusal_ok": null, "note": "review doc decision: Edit (right, but should be improved)"}
+{"question_id": "q17", "correct": "partial", "supported": "yes", "refusal_ok": null, "note": "cites only [3]; public interest is in [4]"}
+{"question_id": "q18", "correct": null, "supported": null, "refusal_ok": "yes", "note": ""}
+{"question_id": "q19", "correct": null, "supported": null, "refusal_ok": "yes", "note": ""}
+{"question_id": "q20", "correct": null, "supported": null, "refusal_ok": "yes", "note": ""}
+{"question_id": "q21", "correct": "partial", "supported": "yes", "refusal_ok": null, "note": ""}
+{"question_id": "q22", "correct": "partial", "supported": "yes", "refusal_ok": null, "note": "cites Art. 13(2), not Art. 16; the right is in 13(2)(b)"}
+{"question_id": "q23", "correct": "yes", "supported": "yes", "refusal_ok": null, "note": ""}
+{"question_id": "q24", "correct": "partial", "supported": "yes", "refusal_ok": null, "note": ""}
+{"question_id": "q25", "correct": "partial", "supported": "yes", "refusal_ok": null, "note": ""}
+{"question_id": "q26", "correct": "yes", "supported": "yes", "refusal_ok": null, "note": ""}
+{"question_id": "q27", "correct": "yes", "supported": "yes", "refusal_ok": null, "note": ""}
+{"question_id": "q28", "correct": "yes", "supported": "yes", "refusal_ok": null, "note": ""}
+{"question_id": "q29", "correct": "no", "supported": "no", "refusal_ok": null, "note": "opposite of the law; Recital 14 does not say this"}
+{"question_id": "q30", "correct": "no", "supported": "no", "refusal_ok": null, "note": "empty answer: only '[4]'"}
+{"question_id": "q31", "correct": "partial", "supported": "no", "refusal_ok": null, "note": "review doc decision: Edit (right, but should be improved); applies the right of access (Recital 63) to another case; no [n] citation"}
+{"question_id": "q32", "correct": "partial", "supported": "no", "refusal_ok": null, "note": "review doc decision: Edit (right, but should be improved); generic advice (audits, patches, training) not in the excerpts"}
+{"question_id": "q33", "correct": "yes", "supported": "yes", "refusal_ok": null, "note": ""}
+{"question_id": "q34", "correct": "partial", "supported": "yes", "refusal_ok": null, "note": "ignores 'within one month' in [3]"}
+{"question_id": "q35", "correct": "no", "supported": "no", "refusal_ok": null, "note": "empty answer: only '[3]'"}
+{"question_id": "q36", "correct": null, "supported": null, "refusal_ok": "no", "note": ""}
+{"question_id": "q37", "correct": null, "supported": null, "refusal_ok": "yes", "note": ""}
+{"question_id": "q38", "correct": null, "supported": null, "refusal_ok": "yes", "note": ""}
+{"question_id": "q39", "correct": null, "supported": null, "refusal_ok": "yes", "note": ""}
+{"question_id": "q40", "correct": null, "supported": null, "refusal_ok": "yes", "note": ""}

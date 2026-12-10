@@ -26,6 +26,24 @@ The documents are the GDPR in **English and Italian**: every official language v
 equally authentic, so the same questions can be asked in both, and the judges compared across
 languages.
 
+The questions are in [`questions/questions.jsonl`](questions/questions.jsonl): 40 questions
+written and checked by hand, each with the expected answer (English and Italian) and the
+articles that contain it. Three kinds: `single` (one article answers it), `multi` (a
+paraphrase, or a case that needs reasoning over the text) and `refuse` (the documents do not
+contain the answer, so the right answer is to say so). Half are `dev`, used to write and
+calibrate the judges; half are `test`, only scored. Both halves have the same mix of kinds and
+of good and bad answers.
+
+The answers are frozen in [`runs/`](runs/): `runs/<name>/run.json` says how they were produced
+(model, retriever, prompt, k), `answers.jsonl` holds one answer per question with the ids of
+the excerpts the model saw. Labels and judges always refer to these exact answers: running the
+model again, even at temperature 0, can change a word and silently invalidate a label.
+
+Next to them, `labels-human.jsonl` holds the reference labels for every answer, given with
+`vaglio label` and following [LABELING.md](LABELING.md). An answer gets `correct`
+(yes / partial / no) and `supported` (yes / no: every claim comes from the excerpts); a refusal
+gets `refusal_ok` (yes / no).
+
 ## Try it
 
 Requirements: [uv](https://docs.astral.sh/uv/). Optional: [Ollama](https://ollama.com) for local
@@ -35,6 +53,8 @@ models, or an API key (see `.env.example`).
 uv sync
 uv run vaglio ingest                                   # download and chunk the GDPR (en, it)
 uv run vaglio search "right to erasure" -r bm25        # what the retriever finds, no model
+uv run vaglio questions                                # check the golden questions and the split
+uv run vaglio label --only-missing                     # label answers by hand, one at a time
 uv run vaglio ask "Can I ask a company to delete my data?" -m ollama:qwen2.5:7b
 uv run vaglio ask "Posso chiedere di cancellare i miei dati?" -l it -m anthropic:claude-haiku-5-5
 ```

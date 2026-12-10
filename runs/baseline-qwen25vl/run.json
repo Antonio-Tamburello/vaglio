@@ -1,0 +1,11 @@
+{
+  "name": "baseline-qwen25vl",
+  "model": "ollama:qwen2.5vl:7b",
+  "retriever": "hybrid",
+  "embedder": "ollama:nomic-embed-text",
+  "k": 5,
+  "lang": "en",
+  "prompt_version": "v1",
+  "source": "imported from terminal output",
+  "note": ""
+}

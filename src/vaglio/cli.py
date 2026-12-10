@@ -12,13 +12,37 @@ from pathlib import Path
 import typer
 from rich.console import Console
 from rich.markup import escape
+from rich.panel import Panel
 from rich.table import Table
 
 from vaglio import corpus
 from vaglio.answer import answer_question
 from vaglio.corpus import Chunk, Lang
+from vaglio.labels import (
+    HUMAN_LABELS,
+    Field,
+    Label,
+    check,
+    fields_for,
+    load_labels,
+    missing,
+    progress,
+    save_labels,
+)
 from vaglio.llm import LLMError, build_embedder, build_generator
+from vaglio.questions import QUESTIONS_PATH, Question, load_questions, unresolved_sources
 from vaglio.retrieval import BM25Retriever, DenseRetriever, HybridRetriever, Retriever
+from vaglio.runs import (
+    RUNS_DIR,
+    SOURCE_IMPORTED,
+    RecordedAnswer,
+    RunConfig,
+    TranscriptMismatchError,
+    import_transcript,
+    load_run,
+    parse_transcript,
+    save_run,
+)
 from vaglio.settings import Settings, get_settings
 
 app = typer.Typer(
@@ -180,6 +204,191 @@ def ask(
             f"{usage.input_tokens} in / {usage.output_tokens} out tokens · "
             f"{result.stats.latency_ms / 1000:.1f}s · {cost_text}[/]"
         )
+
+
+@app.command()
+def questions(
+    path: Path = typer.Option(QUESTIONS_PATH, "--path", "-p", help="The questions file."),
+) -> None:
+    """Check the golden questions and show how they are split between dev and test."""
+    try:
+        items = load_questions(path)
+    except (FileNotFoundError, ValueError) as error:
+        raise _fail(str(error)) from error
+    table = Table(title=f"{len(items)} questions ({path.name})")
+    table.add_column("type")
+    table.add_column("dev", justify="right")
+    table.add_column("test", justify="right")
+    for kind in ("single", "multi", "refuse"):
+        dev = sum(1 for q in items if q.type == kind and q.split == "dev")
+        test = sum(1 for q in items if q.type == kind and q.split == "test")
+        table.add_row(kind, str(dev), str(test))
+    console.print(table)
+    problems = unresolved_sources(items, _load_chunks(Language.EN))
+    if problems:
+        raise _fail("gold sources not found in the corpus: " + "; ".join(problems))
+    console.print("[green]every gold source points at the corpus[/]")
+
+
+@app.command("import-answers")
+def import_answers(
+    transcripts: list[Path] = typer.Argument(..., help="Terminal output of `vaglio ask`."),
+    run: str = typer.Option(..., "--run", help="Name of the run: runs/<run>/"),
+    model: str | None = typer.Option(
+        None, "--model", "-m", help="provider:model; read from the transcripts if omitted"
+    ),
+    lang: Language = typer.Option(Language.EN, "--lang", "-l"),
+    retriever: RetrieverName = typer.Option(RetrieverName.HYBRID, "--retriever", "-r"),
+    embedder: str = typer.Option(DEFAULT_EMBEDDER, "--embedder", "-e", help="provider:model"),
+    k: int = typer.Option(5, "-k", min=1, max=20, help="Excerpts the model saw."),
+    prompt: str = typer.Option("v1", help="Prompt version the answers were written with."),
+    questions_path: Path = typer.Option(QUESTIONS_PATH, "--questions", help="Questions file."),
+    force: bool = typer.Option(False, help="Overwrite the run if it exists."),
+) -> None:
+    """Freeze answers that were labelled from terminal output into runs/<run>/."""
+    target = RUNS_DIR / run
+    if target.exists() and not force:
+        raise _fail(f"{target} already exists: answers are frozen. Use --force to replace it.")
+    try:
+        items = load_questions(questions_path)
+        entries = [e for path in transcripts for e in parse_transcript(path.read_text("utf-8"))]
+    except (FileNotFoundError, ValueError) as error:
+        raise _fail(str(error)) from error
+    models = {e.model for e in entries if e.model}
+    if model is None:
+        if len(models) != 1:
+            raise _fail(f"cannot tell the model from the transcripts ({models}): pass --model")
+        model = models.pop()
+    elif models - {model}:
+        raise _fail(f"the transcripts were written by {models}, not {model}")
+    chunks = _load_chunks(lang)
+    try:
+        engine = make_retriever(retriever, chunks, embedder, settings=get_settings())
+        answers = import_transcript(entries, items, engine, k=k, lang=_lang(lang))
+    except (TranscriptMismatchError, ValueError, LLMError) as error:
+        raise _fail(str(error)) from error
+    config = RunConfig(
+        name=run,
+        model=model,
+        retriever=retriever.value,
+        embedder=None if retriever is RetrieverName.BM25 else embedder,
+        k=k,
+        lang=_lang(lang),
+        prompt_version=prompt,
+        source=SOURCE_IMPORTED,
+    )
+    count = save_run(target, config, answers)
+    missing = [q.id for q in items if q.id not in {a.question_id for a in answers}]
+    refused = sum(1 for a in answers if a.refused)
+    console.print(f"[green]{count} answers[/] ({refused} refusals) -> {target}")
+    if missing:
+        console.print(f"[yellow]no answer for: {', '.join(missing)}[/]")
+
+
+_CHOICES: dict[Field, tuple[str, ...]] = {
+    "correct": ("yes", "partial", "no"),
+    "supported": ("yes", "no"),
+    "refusal_ok": ("yes", "no"),
+}
+_EXCERPT_PREVIEW = 700
+
+
+def _ask_choice(field: Field, current: str | None) -> str:
+    """Ask until the answer is one of the allowed values. Enter keeps the current one."""
+    choices = _CHOICES[field]
+    while True:
+        value = typer.prompt(f"{field} [{'/'.join(choices)}]", default=current or "")
+        value = value.strip().lower()
+        if value in choices:
+            return value
+        console.print(f"[red]type one of: {', '.join(choices)}[/]")
+
+
+def _default_run() -> str:
+    runs = sorted(p.name for p in RUNS_DIR.iterdir() if p.is_dir()) if RUNS_DIR.exists() else []
+    if len(runs) != 1:
+        raise _fail(f"choose a run with --run ({', '.join(runs) or 'none in runs/'})")
+    return runs[0]
+
+
+def _show_for_labelling(
+    position: str,
+    question: Question,
+    answer: RecordedAnswer,
+    chunks: dict[str, Chunk],
+    label: Label | None,
+    full: bool,
+) -> None:
+    console.rule(f"[bold]{question.id}[/] · {question.type} · {question.split} · {position}")
+    console.print(f"[bold]Question[/]  {escape(question.question)}")
+    console.print(f"[bold]Expected[/]  {escape(question.expected_en)}")
+    for n, chunk_id in enumerate(answer.excerpts, start=1):
+        chunk = chunks[chunk_id]
+        gold = any(ref.matches(chunk) for ref in question.gold_sources)
+        text = chunk.text if full else chunk.text[:_EXCERPT_PREVIEW]
+        more = "" if full or len(chunk.text) <= _EXCERPT_PREVIEW else " [dim]…(--full)[/]"
+        cited = " [cyan]cited[/]" if n in answer.cited else ""
+        title = f"[{n}] {chunk.label}" + (" ★ gold" if gold else "")
+        console.print(Panel(escape(text) + more, title=escape(title) + cited, title_align="left"))
+    style = "yellow" if answer.refused else "bold"
+    console.print(Panel(f"[{style}]{escape(answer.text)}[/]", title="Answer", title_align="left"))
+    if answer.invalid_citations:
+        console.print(f"[red]cites excerpts that do not exist: {answer.invalid_citations}[/]")
+    if label is not None:
+        current = {f: getattr(label, f) for f in fields_for(answer)}
+        console.print(f"[dim]current: {current} note: {escape(label.note) or '-'}[/]")
+
+
+@app.command()
+def label(
+    question_ids: list[str] | None = typer.Argument(None, help="Only these questions: q21 q25"),
+    run: str | None = typer.Option(None, "--run", help="runs/<run>/ (default: the only run)"),
+    only_missing: bool = typer.Option(
+        False, "--only-missing", help="Skip answers already labelled, ask only what is missing."
+    ),
+    full: bool = typer.Option(False, "--full", help="Show the excerpts in full."),
+    questions_path: Path = typer.Option(QUESTIONS_PATH, "--questions", help="Questions file."),
+) -> None:
+    """Label the answers of a run by hand. Saved after every answer: stop any time with Ctrl+C."""
+    folder = RUNS_DIR / (run or _default_run())
+    try:
+        config, answers = load_run(folder)
+        questions = {q.id: q for q in load_questions(questions_path)}
+        labels = load_labels(folder / HUMAN_LABELS)
+        by_id = {a.question_id: a for a in answers}
+        for existing in labels.values():
+            if existing.question_id not in by_id:
+                raise ValueError(f"label for {existing.question_id}, which has no answer")
+            check(existing, by_id[existing.question_id])
+    except (FileNotFoundError, ValueError) as error:
+        raise _fail(str(error)) from error
+    chunks = {c.id: c for c in _load_chunks(Language(config.lang))}
+    if question_ids:
+        unknown = sorted(set(question_ids) - {a.question_id for a in answers})
+        if unknown:
+            raise _fail(f"not in {folder}: {', '.join(unknown)}")
+        answers = [a for a in answers if a.question_id in question_ids]
+    todo = [a for a in answers if not only_missing or missing(labels.get(a.question_id), a)]
+    for position, answer in enumerate(todo, start=1):
+        current = labels.get(answer.question_id) or Label(answer.question_id)
+        _show_for_labelling(
+            f"{position}/{len(todo)}",
+            questions[answer.question_id],
+            answer,
+            chunks,
+            labels.get(answer.question_id),
+            full,
+        )
+        asked = missing(current, answer) if only_missing else list(fields_for(answer))
+        for field in asked:
+            current = current.with_value(field, _ask_choice(field, getattr(current, field)))
+        note = typer.prompt("note (Enter to keep)", default=current.note, show_default=False)
+        labels[answer.question_id] = Label(
+            current.question_id, current.correct, current.supported, current.refusal_ok, note
+        )
+        save_labels(folder / HUMAN_LABELS, labels)
+    done, total = progress(labels, load_run(folder)[1])
+    console.print(f"[green]{done}/{total} answers fully labelled[/] -> {folder / HUMAN_LABELS}")
 
 
 if __name__ == "__main__":

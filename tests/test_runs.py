@@ -4,7 +4,9 @@ from pathlib import Path
 
 import pytest
 
+from vaglio.answer import Answer
 from vaglio.corpus import Chunk
+from vaglio.llm import CallStats, Usage
 from vaglio.questions import Question, SourceRef
 from vaglio.retrieval import Hit
 from vaglio.runs import (
@@ -16,6 +18,7 @@ from vaglio.runs import (
     import_transcript,
     load_run,
     parse_transcript,
+    record,
     save_run,
 )
 
@@ -69,6 +72,7 @@ def _question(qid: str, text: str, kind: str = "single") -> Question:
         type=kind,  # type: ignore[arg-type]
         split="dev",
         question=text,
+        question_it=text,
         expected_en="",
         expected_it="",
         gold_sources=() if kind == "refuse" else (SourceRef(1, 2),),
@@ -216,3 +220,13 @@ def test_save_and_load_a_run_round_trip() -> None:
 def test_load_run_without_a_run_says_where_it_looked() -> None:
     with pytest.raises(FileNotFoundError, match="no run at"):
         load_run(Path("runs/nothing"))
+
+
+def test_record_keeps_ids_citations_and_cost(ordered: list[Chunk]) -> None:
+    hits = [Hit(c, 1.0, n) for n, c in enumerate(ordered, start=1)]
+    stats = CallStats("fake", "m", Usage(50, 7), 812.6, 0.0)
+    answer = Answer("Q?", "Yes [1][9].", False, hits, cited=[1], invalid_citations=[9], stats=stats)
+
+    assert record("q01", answer) == RecordedAnswer(
+        "q01", "Yes [1][9].", False, ["en:art1:1", "en:rct1"], [1], [9], 50, 7, 813
+    )

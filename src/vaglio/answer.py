@@ -44,13 +44,13 @@ class Answer:
         return [self.hits[n - 1].chunk.label for n in self.cited]
 
 
-def load_prompt(version: str = "v1", folder: Path | None = None) -> str:
-    """The prompt template `answer-<version>.md`.
+def load_prompt(version: str = "v1", folder: Path | None = None, *, kind: str = "answer") -> str:
+    """The prompt template `<kind>-<version>.md`, e.g. `answer-v1.md` or `judge-naive-v1.md`.
 
     Looked up, in order: `folder` if given; `prompts/` in the current folder; `prompts/`
     of the source checkout this module comes from; the copy inside the installed wheel.
     """
-    name = f"answer-{version}.md"
+    name = f"{kind}-{version}.md"
     checkout = Path(__file__).resolve().parents[2] / "prompts"
     candidates = [*([folder] if folder else []), Path("prompts"), checkout]
     for candidate in (c / name for c in candidates):

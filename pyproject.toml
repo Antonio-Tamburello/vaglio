@@ -1,7 +1,7 @@
 [project]
 name = "vaglio"
-version = "0.1.0.dev0"
-description = "How far can you trust your LLM judge? A small RAG over EU law, human labels, and three judges measured against them."
+version = "0.1.0"
+description = "How far can you trust your LLM judge? Human labels against 15 LLM judges on a small RAG over EU law."
 readme = "README.md"
 license = "Apache-2.0"
 authors = [{ name = "Antonio Tamburello" }]

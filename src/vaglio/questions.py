@@ -2,8 +2,11 @@
 
 One JSON object per line in `questions/questions.jsonl`:
 
-    {"id": "q21", "type": "single", "split": "dev", "question": "...",
+    {"id": "q21", "type": "single", "split": "dev", "question": "...", "question_it": "...",
      "expected_en": "...", "expected_it": "...", "gold_sources": ["Article 15(1)"]}
+
+`question` is the English text, `question_it` the same question in Italian: the corpus has
+both language versions of the GDPR, so every question can be asked in both.
 
 - `type`: `single` (one article answers it), `multi` (a paraphrase or a case that needs
   reasoning over the text) or `refuse` (the documents do not contain the answer).
@@ -24,14 +27,23 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, cast, get_args
 
-from vaglio.corpus import Chunk
+from vaglio.corpus import Chunk, Lang
 
 QuestionType = Literal["single", "multi", "refuse"]
 Split = Literal["dev", "test"]
 
 QUESTIONS_PATH = Path("questions/questions.jsonl")
 
-_FIELDS = ("id", "type", "split", "question", "expected_en", "expected_it", "gold_sources")
+_FIELDS = (
+    "id",
+    "type",
+    "split",
+    "question",
+    "question_it",
+    "expected_en",
+    "expected_it",
+    "gold_sources",
+)
 _SOURCE = re.compile(r"^Article (\d+)(?:\((\d+)\))?$")
 
 
@@ -64,9 +76,17 @@ class Question:
     type: QuestionType
     split: Split
     question: str
+    question_it: str
     expected_en: str
     expected_it: str
     gold_sources: tuple[SourceRef, ...] = ()
+
+    def text(self, lang: Lang) -> str:
+        """The question in the language of the corpus it is asked against."""
+        return self.question if lang == "en" else self.question_it
+
+    def expected(self, lang: Lang) -> str:
+        return self.expected_en if lang == "en" else self.expected_it
 
     def gold_chunks(self, chunks: Iterable[Chunk]) -> list[Chunk]:
         """The corpus chunks that hold the answer, in corpus order."""
@@ -102,6 +122,7 @@ def _parse(raw: object, where: str) -> Question:
         type=cast(QuestionType, kind),
         split=cast(Split, split),
         question=cast(str, data["question"]),
+        question_it=cast(str, data["question_it"]),
         expected_en=cast(str, data["expected_en"]),
         expected_it=cast(str, data["expected_it"]),
         gold_sources=refs,

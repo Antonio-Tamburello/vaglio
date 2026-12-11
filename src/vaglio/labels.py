@@ -30,6 +30,9 @@ YesNo = Literal["yes", "no"]
 Field = Literal["correct", "supported", "refusal_ok"]
 
 HUMAN_LABELS = "labels-human.jsonl"
+# The same labels after reviewing the judges' disagreements against LABELING.md. The original
+# file is never changed, so a judge can be measured against both.
+REVIEWED_LABELS = "labels-human-reviewed.jsonl"
 
 
 @dataclass(frozen=True, slots=True)

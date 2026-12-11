@@ -1,7 +1,7 @@
 {"question_id": "q01", "correct": "yes", "supported": "yes", "refusal_ok": null, "note": ""}
 {"question_id": "q02", "correct": "partial", "supported": "yes", "refusal_ok": null, "note": "also cites [1], which is about something else"}
 {"question_id": "q03", "correct": "partial", "supported": "yes", "refusal_ok": null, "note": "cites only [2]; the list comes from [4] Art. 13(2)"}
-{"question_id": "q04", "correct": "yes", "supported": "yes", "refusal_ok": null, "note": ""}
+{"question_id": "q04", "correct": "partial", "supported": "yes", "refusal_ok": null, "note": ""}
 {"question_id": "q05", "correct": "yes", "supported": "yes", "refusal_ok": null, "note": ""}
 {"question_id": "q06", "correct": "no", "supported": "no", "refusal_ok": null, "note": "invents the conditions; no excerpt says when a DPO is required"}
 {"question_id": "q07", "correct": "yes", "supported": "yes", "refusal_ok": null, "note": ""}

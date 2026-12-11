@@ -3,6 +3,9 @@
 .env.*
 !.env.example
 
+# Your own model prices: public files show only relative costs. pricing.example.json is tracked.
+pricing.json
+
 # Personal study notes (Italian), never part of the repository
 docs/
 

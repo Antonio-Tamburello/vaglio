@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="710" height="776" viewBox="0 0 710 776" role="img" aria-label="Bad answers caught by each LLM judge">
+<style>
+  text { font: 13px -apple-system, Segoe UI, Helvetica, Arial, sans-serif; fill: #1f2328; }
+  .muted { fill: #59636e; } .title { font-weight: 600; font-size: 15px; }
+  .track { fill: #eaeef2; } .test { fill: #cf222e; } .all { fill: #f2a6ab; }
+  .good .test { fill: #1a7f37; } .good .all { fill: #8fd3a5; }
+  @media (prefers-color-scheme: dark) {
+    text { fill: #e6edf3; } .muted { fill: #9198a1; } .track { fill: #262c36; }
+  }
+</style>
+<text x="0" y="20" class="title">Bad answers caught by each judge</text>
+<text x="0" y="40" class="muted">dark bar: test questions (never used to write the judges) · light bar: all 40</text>
+<g class="">
+<text x="0" y="73">naive-v1 · ollama:qwen2.5vl:7b</text>
+<rect class="track" x="300" y="62" width="320" height="11" rx="3"/>
+<text x="628" y="72" class="muted">0/5</text>
+<rect class="track" x="300" y="76" width="320" height="11" rx="3"/>
+<rect class="all" x="300" y="76" width="64.0" height="11" rx="3"/>
+<text x="628" y="86" class="muted">2/10</text>
+</g>
+<g class="">
+<text x="0" y="119">calibrated-v1 · ollama:qwen2.5vl:7b</text>
+<rect class="track" x="300" y="108" width="320" height="11" rx="3"/>
+<text x="628" y="118" class="muted">0/5</text>
+<rect class="track" x="300" y="122" width="320" height="11" rx="3"/>
+<rect class="all" x="300" y="122" width="64.0" height="11" rx="3"/>
+<text x="628" y="132" class="muted">2/10</text>
+</g>
+<g class="">
+<text x="0" y="165">calibrated-v2 · ollama:qwen2.5vl:7b</text>
+<rect class="track" x="300" y="154" width="320" height="11" rx="3"/>
+<rect class="test" x="300" y="154" width="64.0" height="11" rx="3"/>
+<text x="628" y="164" class="muted">1/5</text>
+<rect class="track" x="300" y="168" width="320" height="11" rx="3"/>
+<rect class="all" x="300" y="168" width="96.0" height="11" rx="3"/>
+<text x="628" y="178" class="muted">3/10</text>
+</g>
+<g class="">
+<text x="0" y="211">naive-v1 · ollama:gemma3:12b</text>
+<rect class="track" x="300" y="200" width="320" height="11" rx="3"/>
+<text x="628" y="210" class="muted">0/5</text>
+<rect class="track" x="300" y="214" width="320" height="11" rx="3"/>
+<rect class="all" x="300" y="214" width="32.0" height="11" rx="3"/>
+<text x="628" y="224" class="muted">1/10</text>
+</g>
+<g class="">
+<text x="0" y="257">calibrated-v1 · ollama:gemma3:12b</text>
+<rect class="track" x="300" y="246" width="320" height="11" rx="3"/>
+<text x="628" y="256" class="muted">0/5</text>
+<rect class="track" x="300" y="260" width="320" height="11" rx="3"/>
+<rect class="all" x="300" y="260" width="64.0" height="11" rx="3"/>
+<text x="628" y="270" class="muted">2/10</text>
+</g>
+<g class="">
+<text x="0" y="303">calibrated-v2 · ollama:gemma3:12b</text>
+<rect class="track" x="300" y="292" width="320" height="11" rx="3"/>
+<rect class="test" x="300" y="292" width="64.0" height="11" rx="3"/>
+<text x="628" y="302" class="muted">1/5</text>
+<rect class="track" x="300" y="306" width="320" height="11" rx="3"/>
+<rect class="all" x="300" y="306" width="192.0" height="11" rx="3"/>
+<text x="628" y="316" class="muted">6/10</text>
+</g>
+<g class="good">
+<text x="0" y="349">naive-v1 · anthropic:claude-haiku-5-5</text>
+<rect class="track" x="300" y="338" width="320" height="11" rx="3"/>
+<rect class="test" x="300" y="338" width="256.0" height="11" rx="3"/>
+<text x="628" y="348" class="muted">4/5</text>
+<rect class="track" x="300" y="352" width="320" height="11" rx="3"/>
+<rect class="all" x="300" y="352" width="288.0" height="11" rx="3"/>
+<text x="628" y="362" class="muted">9/10</text>
+</g>
+<g class="good">
+<text x="0" y="395">calibrated-v1 · anthropic:claude-haiku-5-5</text>
+<rect class="track" x="300" y="384" width="320" height="11" rx="3"/>
+<rect class="test" x="300" y="384" width="320.0" height="11" rx="3"/>
+<text x="628" y="394" class="muted">5/5</text>
+<rect class="track" x="300" y="398" width="320" height="11" rx="3"/>
+<rect class="all" x="300" y="398" width="320.0" height="11" rx="3"/>
+<text x="628" y="408" class="muted">10/10</text>
+</g>
+<g class="good">
+<text x="0" y="441">calibrated-v2 · anthropic:claude-haiku-5-5</text>
+<rect class="track" x="300" y="430" width="320" height="11" rx="3"/>
+<rect class="test" x="300" y="430" width="320.0" height="11" rx="3"/>
+<text x="628" y="440" class="muted">5/5</text>
+<rect class="track" x="300" y="444" width="320" height="11" rx="3"/>
+<rect class="all" x="300" y="444" width="320.0" height="11" rx="3"/>
+<text x="628" y="454" class="muted">10/10</text>
+</g>
+<g class="good">
+<text x="0" y="487">naive-v1 · anthropic:claude-sonnet-5-5</text>
+<rect class="track" x="300" y="476" width="320" height="11" rx="3"/>
+<rect class="test" x="300" y="476" width="256.0" height="11" rx="3"/>
+<text x="628" y="486" class="muted">4/5</text>
+<rect class="track" x="300" y="490" width="320" height="11" rx="3"/>
+<rect class="all" x="300" y="490" width="288.0" height="11" rx="3"/>
+<text x="628" y="500" class="muted">9/10</text>
+</g>
+<g class="good">
+<text x="0" y="533">calibrated-v1 · anthropic:claude-sonnet-5-5</text>
+<rect class="track" x="300" y="522" width="320" height="11" rx="3"/>
+<rect class="test" x="300" y="522" width="320.0" height="11" rx="3"/>
+<text x="628" y="532" class="muted">5/5</text>
+<rect class="track" x="300" y="536" width="320" height="11" rx="3"/>
+<rect class="all" x="300" y="536" width="320.0" height="11" rx="3"/>
+<text x="628" y="546" class="muted">10/10</text>
+</g>
+<g class="good">
+<text x="0" y="579">calibrated-v2 · anthropic:claude-sonnet-5-5</text>
+<rect class="track" x="300" y="568" width="320" height="11" rx="3"/>
+<rect class="test" x="300" y="568" width="320.0" height="11" rx="3"/>
+<text x="628" y="578" class="muted">5/5</text>
+<rect class="track" x="300" y="582" width="320" height="11" rx="3"/>
+<rect class="all" x="300" y="582" width="320.0" height="11" rx="3"/>
+<text x="628" y="592" class="muted">10/10</text>
+</g>
+<g class="good">
+<text x="0" y="625">naive-v1 · anthropic:claude-opus-5-5</text>
+<rect class="track" x="300" y="614" width="320" height="11" rx="3"/>
+<rect class="test" x="300" y="614" width="256.0" height="11" rx="3"/>
+<text x="628" y="624" class="muted">4/5</text>
+<rect class="track" x="300" y="628" width="320" height="11" rx="3"/>
+<rect class="all" x="300" y="628" width="288.0" height="11" rx="3"/>
+<text x="628" y="638" class="muted">9/10</text>
+</g>
+<g class="good">
+<text x="0" y="671">calibrated-v1 · anthropic:claude-opus-5-5</text>
+<rect class="track" x="300" y="660" width="320" height="11" rx="3"/>
+<rect class="test" x="300" y="660" width="320.0" height="11" rx="3"/>
+<text x="628" y="670" class="muted">5/5</text>
+<rect class="track" x="300" y="674" width="320" height="11" rx="3"/>
+<rect class="all" x="300" y="674" width="320.0" height="11" rx="3"/>
+<text x="628" y="684" class="muted">10/10</text>
+</g>
+<g class="good">
+<text x="0" y="717">calibrated-v2 · anthropic:claude-opus-5-5</text>
+<rect class="track" x="300" y="706" width="320" height="11" rx="3"/>
+<rect class="test" x="300" y="706" width="320.0" height="11" rx="3"/>
+<text x="628" y="716" class="muted">5/5</text>
+<rect class="track" x="300" y="720" width="320" height="11" rx="3"/>
+<rect class="all" x="300" y="720" width="320.0" height="11" rx="3"/>
+<text x="628" y="730" class="muted">10/10</text>
+</g>
+</svg>

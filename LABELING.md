@@ -56,3 +56,19 @@ refused.
   invented, which excerpt holds the information.
 - Answers marked "Edit" in the first review are labelled `partial`: right, but they should be
   improved. The note keeps the original decision.
+
+## Review after the judges
+
+The labels were given once, before any judge ran: `runs/<run>/labels-human.jsonl`. That file is
+never edited after the judges.
+
+Then every answer where the judges disagreed with the person was read again against the rules
+above. When a rule written here showed the person's label was wrong (for example a key point of
+the expected answer missing, yet labelled `yes`), the label was corrected in a separate file,
+`runs/<run>/labels-human-reviewed.jsonl`, with a note that starts with `review:` and says what was
+missing and how many judges objected. A judge asking for something that is not in the expected
+answer is not a reason to change a label.
+
+`vaglio report` measures the judges against the reviewed labels and, with `--labels original`,
+against the first ones; the HTML report shows both.
+

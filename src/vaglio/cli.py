@@ -18,8 +18,17 @@ from rich.table import Table
 from vaglio import corpus
 from vaglio.answer import answer_question
 from vaglio.corpus import Chunk, Lang
+from vaglio.judges import (
+    JudgeItem,
+    LLMJudge,
+    find_judgments,
+    judgments_path,
+    load_verdicts,
+    save_verdicts,
+)
 from vaglio.labels import (
     HUMAN_LABELS,
+    REVIEWED_LABELS,
     Field,
     Label,
     check,
@@ -30,20 +39,55 @@ from vaglio.labels import (
     save_labels,
 )
 from vaglio.llm import LLMError, build_embedder, build_generator
-from vaglio.questions import QUESTIONS_PATH, Question, load_questions, unresolved_sources
-from vaglio.retrieval import BM25Retriever, DenseRetriever, HybridRetriever, Retriever
+from vaglio.llm.pricing import PriceTable
+from vaglio.llm.registry import load_prices
+from vaglio.questions import (
+    QUESTIONS_PATH,
+    Question,
+    Split,
+    load_questions,
+    unresolved_sources,
+)
+from vaglio.report import (
+    JudgeReport,
+    best_judge,
+    best_summary,
+    fmt_agreement,
+    fmt_ratio,
+    judge_report,
+    judge_sort_key,
+    relative_costs,
+    to_markdown,
+)
+from vaglio.retrieval import (
+    BM25Retriever,
+    DenseRetriever,
+    HybridRetriever,
+    Retriever,
+)
 from vaglio.runs import (
     RUNS_DIR,
+    SOURCE_GENERATED,
     SOURCE_IMPORTED,
     RecordedAnswer,
     RunConfig,
     TranscriptMismatchError,
+    append_answer,
     import_transcript,
     load_run,
     parse_transcript,
+    record,
+    save_config,
     save_run,
 )
 from vaglio.settings import Settings, get_settings
+from vaglio.visual import (
+    REPORTS_DIR,
+    JudgeColumn,
+    build_html,
+    judges_svg,
+    results_json,
+)
 
 app = typer.Typer(
     help="Vaglio: how far can you trust your LLM judge?",
@@ -318,10 +362,11 @@ def _show_for_labelling(
     chunks: dict[str, Chunk],
     label: Label | None,
     full: bool,
+    lang: Lang = "en",
 ) -> None:
     console.rule(f"[bold]{question.id}[/] · {question.type} · {question.split} · {position}")
-    console.print(f"[bold]Question[/]  {escape(question.question)}")
-    console.print(f"[bold]Expected[/]  {escape(question.expected_en)}")
+    console.print(f"[bold]Question[/]  {escape(question.text(lang))}")
+    console.print(f"[bold]Expected[/]  {escape(question.expected(lang))}")
     for n, chunk_id in enumerate(answer.excerpts, start=1):
         chunk = chunks[chunk_id]
         gold = any(ref.matches(chunk) for ref in question.gold_sources)
@@ -378,6 +423,7 @@ def label(
             chunks,
             labels.get(answer.question_id),
             full,
+            config.lang,
         )
         asked = missing(current, answer) if only_missing else list(fields_for(answer))
         for field in asked:
@@ -389,6 +435,305 @@ def label(
         save_labels(folder / HUMAN_LABELS, labels)
     done, total = progress(labels, load_run(folder)[1])
     console.print(f"[green]{done}/{total} answers fully labelled[/] -> {folder / HUMAN_LABELS}")
+
+
+class SplitName(StrEnum):
+    DEV = "dev"
+    TEST = "test"
+    ALL = "all"
+
+
+def _verdict_text(fields: dict[str, str | None]) -> str:
+    return " ".join(f"{name}={value}" for name, value in fields.items())
+
+
+@app.command()
+def judge(
+    model: str = typer.Option(..., "--model", "-m", help="provider:model of the judge"),
+    judge_name: str = typer.Option("naive", "--judge", "-j", help="prompts/judge-<name>-*.md"),
+    run: str | None = typer.Option(None, "--run", help="runs/<run>/ (default: the only run)"),
+    split: SplitName = typer.Option(
+        SplitName.DEV, "--split", "-s", help="dev while working on a judge; all to score it"
+    ),
+    prompt: str = typer.Option("v1", help="Prompt version: prompts/judge-<name>-<version>.md"),
+    limit: int | None = typer.Option(None, "--limit", min=1, help="Judge at most N answers."),
+    max_tokens: int = typer.Option(
+        1500, "--max-tokens", min=50, help="Reply budget, thinking included."
+    ),
+    force: bool = typer.Option(False, help="Judge again answers that already have a verdict."),
+    questions_path: Path = typer.Option(QUESTIONS_PATH, "--questions", help="Questions file."),
+) -> None:
+    """Let an LLM judge label the answers of a run, like `vaglio label` does for a person."""
+    folder = RUNS_DIR / (run or _default_run())
+    settings = get_settings()
+    try:
+        config, answers = load_run(folder)
+        questions = {q.id: q for q in load_questions(questions_path)}
+        generator = build_generator(model, settings)
+        judge_ = LLMJudge.from_prompt_file(judge_name, generator, prompt, max_tokens=max_tokens)
+    except (FileNotFoundError, ValueError, LLMError) as error:
+        raise _fail(str(error)) from error
+    chunks = {c.id: c for c in _load_chunks(Language(config.lang))}
+    path = judgments_path(folder, judge_name, prompt, model)
+    verdicts = {} if force else load_verdicts(path)
+    todo = [
+        a
+        for a in answers
+        if (split is SplitName.ALL or questions[a.question_id].split == split.value)
+        and (a.question_id not in verdicts or verdicts[a.question_id].error)
+    ][:limit]
+    reference = " · sees the expected answer" if judge_.uses_reference else ""
+    console.print(
+        f"judge [bold]{judge_name}[/] ({prompt}) with {model}: {len(todo)} answers to judge, "
+        f"split {split.value}{reference}"
+    )
+    for answer in todo:
+        item = JudgeItem(
+            question_id=answer.question_id,
+            question=questions[answer.question_id].text(config.lang),
+            excerpts=[chunks[cid] for cid in answer.excerpts],
+            answer=answer,
+            expected=questions[answer.question_id].expected(config.lang),
+        )
+        with console.status(f"judging {answer.question_id}"):
+            verdict = judge_.judge(item)
+        verdicts[answer.question_id] = verdict
+        save_verdicts(path, verdicts)
+        if verdict.error:
+            console.print(f"[red]{answer.question_id} no verdict: {escape(verdict.error)}[/]")
+        else:
+            shown = {f: getattr(verdict, f) for f in fields_for(answer)}
+            seconds = (verdict.latency_ms or 0) / 1000
+            console.print(f"{answer.question_id} {_verdict_text(shown)} [dim]{seconds:.1f}s[/]")
+    done = [v for v in verdicts.values() if not v.error]
+    failed = [v.question_id for v in verdicts.values() if v.error]
+    tokens_in = sum(v.input_tokens or 0 for v in done)
+    tokens_out = sum(v.output_tokens or 0 for v in done)
+    seconds = sum(v.latency_ms or 0 for v in done) / 1000
+    console.print(
+        f"[green]{len(done)} verdicts[/] · {tokens_in} in / {tokens_out} out tokens · "
+        f"{seconds:.0f}s -> {path}"
+    )
+    if failed:
+        console.print(f"[red]no verdict for {', '.join(failed)}: run again to retry them[/]")
+
+
+@app.command()
+def generate(
+    run: str = typer.Option(..., "--run", help="Name of the new run: runs/<run>/"),
+    model: str = typer.Option(..., "--model", "-m", help="provider:model that writes the answers"),
+    lang: Language = typer.Option(Language.EN, "--lang", "-l"),
+    retriever: RetrieverName = typer.Option(RetrieverName.HYBRID, "--retriever", "-r"),
+    embedder: str = typer.Option(DEFAULT_EMBEDDER, "--embedder", "-e", help="provider:model"),
+    k: int = typer.Option(5, "-k", min=1, max=20, help="How many excerpts the model sees."),
+    prompt: str = typer.Option("v1", help="Prompt version: prompts/answer-<version>.md"),
+    resume: bool = typer.Option(False, help="Finish a run that stopped half way."),
+    questions_path: Path = typer.Option(QUESTIONS_PATH, "--questions", help="Questions file."),
+) -> None:
+    """Ask every golden question to the RAG and freeze the answers in a new run."""
+    target = RUNS_DIR / run
+    code = _lang(lang)
+    config = RunConfig(
+        name=run,
+        model=model,
+        retriever=retriever.value,
+        embedder=None if retriever is RetrieverName.BM25 else embedder,
+        k=k,
+        lang=code,
+        prompt_version=prompt,
+        source=SOURCE_GENERATED,
+    )
+    done: set[str] = set()
+    if target.exists():
+        if not resume:
+            raise _fail(f"{target} already exists: answers are frozen. Use --resume to finish it.")
+        previous, answers = load_run(target)
+        if previous != config:
+            raise _fail(f"{target} was generated with other settings: {previous}")
+        done = {a.question_id for a in answers}
+    try:
+        items = load_questions(questions_path)
+        chunks = _load_chunks(lang)
+        engine = make_retriever(retriever, chunks, embedder, get_settings())
+        generator = build_generator(model, get_settings())
+    except (FileNotFoundError, ValueError, LLMError) as error:
+        raise _fail(str(error)) from error
+    save_config(target, config)
+    todo = [q for q in items if q.id not in done]
+    console.print(f"{run}: {len(todo)} questions to answer with {model} ({code})")
+    for question in todo:
+        try:
+            with console.status(f"answering {question.id}"):
+                result = answer_question(
+                    question.text(code),
+                    retriever=engine,
+                    generator=generator,
+                    lang=code,
+                    k=k,
+                    prompt_version=prompt,
+                )
+        except LLMError as error:
+            raise _fail(f"{question.id}: {error}. Run again with --resume.") from error
+        append_answer(target, record(question.id, result))
+        kind = "[yellow]refused[/]" if result.refused else f"cites {result.cited or '-'}"
+        console.print(f"{question.id} {kind}")
+    _, answers = load_run(target)
+    refused = sum(1 for a in answers if a.refused)
+    console.print(f"[green]{len(answers)} answers[/] ({refused} refusals) -> {target}")
+
+
+def _report_table(title: str, reports: list[JudgeReport]) -> Table:
+    costs = relative_costs(reports)
+    table = Table(title=title)
+    for column in (
+        "judge",
+        "bad caught",
+        "false alarms",
+        "correct",
+        "supported",
+        "refusal_ok",
+        "no verdict",
+        "time",
+        "cost vs most expensive",
+    ):
+        table.add_column(column)
+    best = best_judge(reports)
+    for r in reports:
+        table.add_row(
+            f"[bold green]★ {escape(r.name)}[/]" if r is best else escape(r.name),
+            fmt_ratio(r.bad_caught, r.bad_total),
+            fmt_ratio(r.false_alarms, r.good_total),
+            fmt_agreement(r.correct),
+            fmt_agreement(r.supported),
+            fmt_agreement(r.refusal_ok),
+            str(r.no_verdict),
+            f"{r.latency_ms / 1000:.0f}s",
+            costs[r.name],
+        )
+    return table
+
+
+class LabelSet(StrEnum):
+    REVIEWED = "reviewed"
+    ORIGINAL = "original"
+
+
+_SPLITS: tuple[tuple[str, Split | None], ...] = (("dev", "dev"), ("test", "test"), ("all", None))
+
+
+def _columns(
+    answers: list[RecordedAnswer],
+    labels: dict[str, Label],
+    questions: dict[str, Question],
+    files: list[Path],
+    prices: PriceTable,
+) -> list[JudgeColumn]:
+    """Every judge measured against one label set, ordered by model and prompt version."""
+    columns: list[JudgeColumn] = []
+    for path in files:
+        verdicts = load_verdicts(path)
+        by_split = {
+            name: judge_report(answers, labels, verdicts, questions, part, prices)
+            for name, part in _SPLITS
+        }
+        columns.append(JudgeColumn(by_split["all"].name, by_split, verdicts))
+    return sorted(columns, key=lambda c: judge_sort_key(c.by_split["all"]))
+
+
+def _write_visual_report(
+    out: Path,
+    config: RunConfig,
+    answers: list[RecordedAnswer],
+    labels: dict[str, Label],
+    original: dict[str, Label] | None,
+    questions: dict[str, Question],
+    files: list[Path],
+    prices: PriceTable,
+) -> None:
+    columns = _columns(answers, labels, questions, files, prices)
+    before = None
+    if original is not None:
+        before = (_columns(answers, original, questions, files, prices), original)
+    chunks = {c.id: c for c in _load_chunks(Language(config.lang))}
+    svg = judges_svg(columns)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "judges.svg").write_text(svg, encoding="utf-8")
+    (out / "results.json").write_text(results_json(config, columns), encoding="utf-8")
+    page = build_html(config, columns, answers, labels, questions, chunks, svg, original=before)
+    (out / "index.html").write_text(page, encoding="utf-8")
+    console.print(
+        f"[green]{len(columns)} judges[/] -> {out / 'index.html'}, {out / 'judges.svg'}, "
+        f"{out / 'results.json'}"
+    )
+
+
+@app.command()
+def report(
+    run: str | None = typer.Option(None, "--run", help="runs/<run>/ (default: the only run)"),
+    split: SplitName | None = typer.Option(
+        None, "--split", "-s", help="Only this split (default: dev, test and all)"
+    ),
+    details: bool = typer.Option(False, "--details", help="List every disagreement."),
+    markdown: bool = typer.Option(False, "--markdown", help="Print a table for the README."),
+    html: bool = typer.Option(
+        False, "--html", help="Write index.html, judges.svg and results.json to --out."
+    ),
+    out: Path = typer.Option(REPORTS_DIR, "--out", help="Folder for --html."),
+    label_set: LabelSet | None = typer.Option(
+        None, "--labels", help="Reviewed labels if the run has them, else the original ones."
+    ),
+    questions_path: Path = typer.Option(QUESTIONS_PATH, "--questions", help="Questions file."),
+) -> None:
+    """Compare every judge of a run with the human labels."""
+    folder = RUNS_DIR / (run or _default_run())
+    has_review = (folder / REVIEWED_LABELS).exists()
+    chosen = label_set or (LabelSet.REVIEWED if has_review else LabelSet.ORIGINAL)
+    if chosen is LabelSet.REVIEWED and not has_review:
+        raise _fail(f"{folder / REVIEWED_LABELS} does not exist")
+    try:
+        config, answers = load_run(folder)
+        questions = {q.id: q for q in load_questions(questions_path)}
+        original = load_labels(folder / HUMAN_LABELS)
+        labels = load_labels(folder / REVIEWED_LABELS) if chosen is LabelSet.REVIEWED else original
+        prices = load_prices(get_settings())
+    except (FileNotFoundError, ValueError, LLMError) as error:
+        raise _fail(str(error)) from error
+    files = [p for p in find_judgments(folder) if load_verdicts(p)]
+    if not labels or not files:
+        raise _fail(f"{folder} needs human labels and at least one judge: see `vaglio judge`")
+    if html:
+        before = original if chosen is LabelSet.REVIEWED else None
+        _write_visual_report(out, config, answers, labels, before, questions, files, prices)
+        return
+    splits = [split] if split else [SplitName.DEV, SplitName.TEST, SplitName.ALL]
+    for name in splits:
+        part: Split | None = None if name is SplitName.ALL else name.value
+        reports = sorted(
+            (
+                judge_report(answers, labels, load_verdicts(p), questions, part, prices)
+                for p in files
+            ),
+            key=judge_sort_key,
+        )
+        if markdown:
+            console.print(f"\n{name.value}\n\n{to_markdown(reports)}", markup=False, soft_wrap=True)
+            continue
+        title = f"{folder.name} · split {name.value} · {chosen.value} labels"
+        console.print(_report_table(title, reports))
+        summary = best_summary(reports)
+        if summary:
+            console.print(f"[bold green]{escape(summary)}[/]")
+        if details:
+            for r in reports:
+                lines = [
+                    f"{d.question_id} {d.field}: you {d.human}, judge {d.judge}"
+                    for d in r.disagreements
+                ]
+                console.print(f"[bold]{escape(r.name)}[/]: " + ("; ".join(lines) or "none"))
+    console.print(
+        "[dim]bad caught: answers you marked bad that the judge did not approve. "
+        "false alarms: good answers it did not approve. κ: agreement beyond chance.[/]"
+    )
 
 
 if __name__ == "__main__":

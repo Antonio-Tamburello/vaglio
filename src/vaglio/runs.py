@@ -22,7 +22,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from vaglio.answer import REFUSAL_TEXT, parse_citations
+from vaglio.answer import REFUSAL_TEXT, Answer, parse_citations
 from vaglio.corpus import Lang
 from vaglio.questions import Question
 from vaglio.retrieval import Retriever
@@ -58,6 +58,22 @@ class RecordedAnswer:
     latency_ms: int | None = None
 
 
+def record(question_id: str, answer: Answer) -> RecordedAnswer:
+    """What to keep of a fresh `answer_question` result."""
+    stats = answer.stats
+    return RecordedAnswer(
+        question_id=question_id,
+        text=answer.text,
+        refused=answer.refused,
+        excerpts=[hit.chunk.id for hit in answer.hits],
+        cited=list(answer.cited),
+        invalid_citations=list(answer.invalid_citations),
+        input_tokens=stats.usage.input_tokens if stats else None,
+        output_tokens=stats.usage.output_tokens if stats else None,
+        latency_ms=round(stats.latency_ms) if stats else None,
+    )
+
+
 # --------------------------------------------------------------- read / write ----
 
 
@@ -75,12 +91,27 @@ def save_run(folder: Path, config: RunConfig, answers: Iterable[RecordedAnswer])
     return count
 
 
+def append_answer(folder: Path, answer: RecordedAnswer) -> None:
+    """Add one answer to answers.jsonl: a long `generate` keeps what it already did."""
+    with (folder / "answers.jsonl").open("a", encoding="utf-8") as out:
+        out.write(json.dumps(asdict(answer), ensure_ascii=False) + "\n")
+
+
+def save_config(folder: Path, config: RunConfig) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "run.json").write_text(
+        json.dumps(asdict(config), ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+
 def load_run(folder: Path) -> tuple[RunConfig, list[RecordedAnswer]]:
     if not (folder / "run.json").exists():
         raise FileNotFoundError(f"no run at {folder} (run.json is missing)")
     config = RunConfig(**json.loads((folder / "run.json").read_text(encoding="utf-8")))
     answers: list[RecordedAnswer] = []
-    for line in (folder / "answers.jsonl").read_text(encoding="utf-8").splitlines():
+    path = folder / "answers.jsonl"
+    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    for line in lines:
         if line.strip():
             answers.append(RecordedAnswer(**json.loads(line)))
     return config, answers

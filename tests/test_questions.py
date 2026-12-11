@@ -19,6 +19,7 @@ def _row(**overrides: object) -> dict[str, object]:
         "type": "single",
         "split": "dev",
         "question": "May the keeper refuse visitors?",
+        "question_it": "Il guardiano può rifiutare i visitatori?",
         "expected_en": "Yes, during a storm.",
         "expected_it": "Sì, durante una tempesta.",
         "gold_sources": ["Article 1(2)"],
@@ -72,12 +73,21 @@ def test_load_questions_reads_every_field() -> None:
         type="single",
         split="dev",
         question="May the keeper refuse visitors?",
+        question_it="Il guardiano può rifiutare i visitatori?",
         expected_en="Yes, during a storm.",
         expected_it="Sì, durante una tempesta.",
         gold_sources=(SourceRef(1, 2),),
     )
     assert second.type == "refuse"
     assert second.gold_sources == ()
+
+
+def test_text_and_expected_follow_the_language() -> None:
+    (question,) = load_questions(_write([_row()]))
+
+    assert question.text("it") == "Il guardiano può rifiutare i visitatori?"
+    assert question.text("en") == "May the keeper refuse visitors?"
+    assert question.expected("it") == "Sì, durante una tempesta."
 
 
 def test_gold_chunks_returns_the_chunks_that_hold_the_answer(mini_chunks: list[Chunk]) -> None:

@@ -1,6 +1,6 @@
 ---
 name: eval-reviewer
-description: Reviews changes to retrieval, answering, judging or metrics in Vaglio and checks the measurement stays honest. Use before finishing any change that could alter a number in RESULTS.md.
+description: Reviews changes to retrieval, answering, judging or metrics in Vaglio and checks the measurement stays honest. Use before finishing any change that could alter a number in `vaglio report`, `reports/` or the README.
 tools: Read, Grep, Glob, Bash
 ---
 

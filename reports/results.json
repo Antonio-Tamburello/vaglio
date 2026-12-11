@@ -1,0 +1,1440 @@
+{
+  "run": {
+    "name": "baseline-qwen25vl",
+    "model": "ollama:qwen2.5vl:7b",
+    "retriever": "hybrid",
+    "embedder": "ollama:nomic-embed-text",
+    "k": 5,
+    "lang": "en",
+    "prompt_version": "v1",
+    "source": "imported from terminal output"
+  },
+  "best_on_test": "Best judge (top results at the lowest cost): calibrated-v1 · anthropic:claude-haiku-5-5 (5/5 bad answers caught, 0/5 false alarms, 97% cheaper than the most expensive judge, κ on correct 0.83). It catches the same bad answers with the same false alarms as calibrated-v1 · anthropic:claude-opus-5-5 and costs 97% less (κ on correct 1.00).",
+  "judges": [
+    {
+      "name": "naive-v1 · ollama:qwen2.5vl:7b",
+      "splits": {
+        "dev": {
+          "judge": "naive",
+          "prompt_version": "v1",
+          "model": "ollama:qwen2.5vl:7b",
+          "split": "dev",
+          "correct": {
+            "matched": 6,
+            "total": 17,
+            "kappa": 0.16143497757847536
+          },
+          "supported": {
+            "matched": 14,
+            "total": 17,
+            "kappa": 0.4848484848484848
+          },
+          "refusal_ok": {
+            "matched": 3,
+            "total": 3,
+            "kappa": null
+          },
+          "bad_total": 5,
+          "bad_caught": 2,
+          "good_total": 7,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 21554,
+          "output_tokens": 1025,
+          "latency_ms": 141127,
+          "relative_cost": "free (local)"
+        },
+        "test": {
+          "judge": "naive",
+          "prompt_version": "v1",
+          "model": "ollama:qwen2.5vl:7b",
+          "split": "test",
+          "correct": {
+            "matched": 1,
+            "total": 15,
+            "kappa": 0.0
+          },
+          "supported": {
+            "matched": 11,
+            "total": 15,
+            "kappa": 0.0
+          },
+          "refusal_ok": {
+            "matched": 4,
+            "total": 5,
+            "kappa": 0.0
+          },
+          "bad_total": 5,
+          "bad_caught": 0,
+          "good_total": 5,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 20560,
+          "output_tokens": 944,
+          "latency_ms": 127414,
+          "relative_cost": "free (local)"
+        },
+        "all": {
+          "judge": "naive",
+          "prompt_version": "v1",
+          "model": "ollama:qwen2.5vl:7b",
+          "split": "all",
+          "correct": {
+            "matched": 7,
+            "total": 32,
+            "kappa": 0.07407407407407407
+          },
+          "supported": {
+            "matched": 25,
+            "total": 32,
+            "kappa": 0.2911392405063291
+          },
+          "refusal_ok": {
+            "matched": 7,
+            "total": 8,
+            "kappa": 0.0
+          },
+          "bad_total": 10,
+          "bad_caught": 2,
+          "good_total": 12,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 42114,
+          "output_tokens": 1969,
+          "latency_ms": 268541,
+          "relative_cost": "free (local)"
+        }
+      }
+    },
+    {
+      "name": "calibrated-v1 · ollama:qwen2.5vl:7b",
+      "splits": {
+        "dev": {
+          "judge": "calibrated",
+          "prompt_version": "v1",
+          "model": "ollama:qwen2.5vl:7b",
+          "split": "dev",
+          "correct": {
+            "matched": 6,
+            "total": 17,
+            "kappa": 0.16143497757847536
+          },
+          "supported": {
+            "matched": 14,
+            "total": 17,
+            "kappa": 0.4848484848484848
+          },
+          "refusal_ok": {
+            "matched": 3,
+            "total": 3,
+            "kappa": null
+          },
+          "bad_total": 5,
+          "bad_caught": 2,
+          "good_total": 7,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 28294,
+          "output_tokens": 1085,
+          "latency_ms": 144777,
+          "relative_cost": "free (local)"
+        },
+        "test": {
+          "judge": "calibrated",
+          "prompt_version": "v1",
+          "model": "ollama:qwen2.5vl:7b",
+          "split": "test",
+          "correct": {
+            "matched": 1,
+            "total": 15,
+            "kappa": 0.0
+          },
+          "supported": {
+            "matched": 11,
+            "total": 15,
+            "kappa": 0.0
+          },
+          "refusal_ok": {
+            "matched": 4,
+            "total": 5,
+            "kappa": 0.0
+          },
+          "bad_total": 5,
+          "bad_caught": 0,
+          "good_total": 5,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 27300,
+          "output_tokens": 1030,
+          "latency_ms": 134841,
+          "relative_cost": "free (local)"
+        },
+        "all": {
+          "judge": "calibrated",
+          "prompt_version": "v1",
+          "model": "ollama:qwen2.5vl:7b",
+          "split": "all",
+          "correct": {
+            "matched": 7,
+            "total": 32,
+            "kappa": 0.07407407407407407
+          },
+          "supported": {
+            "matched": 25,
+            "total": 32,
+            "kappa": 0.2911392405063291
+          },
+          "refusal_ok": {
+            "matched": 7,
+            "total": 8,
+            "kappa": 0.0
+          },
+          "bad_total": 10,
+          "bad_caught": 2,
+          "good_total": 12,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 55594,
+          "output_tokens": 2115,
+          "latency_ms": 279618,
+          "relative_cost": "free (local)"
+        }
+      }
+    },
+    {
+      "name": "calibrated-v2 · ollama:qwen2.5vl:7b",
+      "splits": {
+        "dev": {
+          "judge": "calibrated",
+          "prompt_version": "v2",
+          "model": "ollama:qwen2.5vl:7b",
+          "split": "dev",
+          "correct": {
+            "matched": 6,
+            "total": 17,
+            "kappa": 0.16143497757847536
+          },
+          "supported": {
+            "matched": 14,
+            "total": 17,
+            "kappa": 0.4848484848484848
+          },
+          "refusal_ok": {
+            "matched": 3,
+            "total": 3,
+            "kappa": null
+          },
+          "bad_total": 5,
+          "bad_caught": 2,
+          "good_total": 7,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 29912,
+          "output_tokens": 1027,
+          "latency_ms": 149014,
+          "relative_cost": "free (local)"
+        },
+        "test": {
+          "judge": "calibrated",
+          "prompt_version": "v2",
+          "model": "ollama:qwen2.5vl:7b",
+          "split": "test",
+          "correct": {
+            "matched": 2,
+            "total": 15,
+            "kappa": 0.06698564593301436
+          },
+          "supported": {
+            "matched": 11,
+            "total": 15,
+            "kappa": 0.0
+          },
+          "refusal_ok": {
+            "matched": 4,
+            "total": 5,
+            "kappa": 0.0
+          },
+          "bad_total": 5,
+          "bad_caught": 1,
+          "good_total": 5,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 28859,
+          "output_tokens": 1005,
+          "latency_ms": 139457,
+          "relative_cost": "free (local)"
+        },
+        "all": {
+          "judge": "calibrated",
+          "prompt_version": "v2",
+          "model": "ollama:qwen2.5vl:7b",
+          "split": "all",
+          "correct": {
+            "matched": 8,
+            "total": 32,
+            "kappa": 0.1111111111111111
+          },
+          "supported": {
+            "matched": 25,
+            "total": 32,
+            "kappa": 0.2911392405063291
+          },
+          "refusal_ok": {
+            "matched": 7,
+            "total": 8,
+            "kappa": 0.0
+          },
+          "bad_total": 10,
+          "bad_caught": 3,
+          "good_total": 12,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 58771,
+          "output_tokens": 2032,
+          "latency_ms": 288471,
+          "relative_cost": "free (local)"
+        }
+      }
+    },
+    {
+      "name": "naive-v1 · ollama:gemma3:12b",
+      "splits": {
+        "dev": {
+          "judge": "naive",
+          "prompt_version": "v1",
+          "model": "ollama:gemma3:12b",
+          "split": "dev",
+          "correct": {
+            "matched": 4,
+            "total": 17,
+            "kappa": -0.0279069767441861
+          },
+          "supported": {
+            "matched": 13,
+            "total": 17,
+            "kappa": 0.26086956521739085
+          },
+          "refusal_ok": {
+            "matched": 3,
+            "total": 3,
+            "kappa": null
+          },
+          "bad_total": 5,
+          "bad_caught": 1,
+          "good_total": 7,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 21758,
+          "output_tokens": 1162,
+          "latency_ms": 277875,
+          "relative_cost": "free (local)"
+        },
+        "test": {
+          "judge": "naive",
+          "prompt_version": "v1",
+          "model": "ollama:gemma3:12b",
+          "split": "test",
+          "correct": {
+            "matched": 2,
+            "total": 15,
+            "kappa": 0.020100502512562818
+          },
+          "supported": {
+            "matched": 11,
+            "total": 15,
+            "kappa": 0.0
+          },
+          "refusal_ok": {
+            "matched": 4,
+            "total": 5,
+            "kappa": 0.0
+          },
+          "bad_total": 5,
+          "bad_caught": 0,
+          "good_total": 5,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 20742,
+          "output_tokens": 1171,
+          "latency_ms": 265484,
+          "relative_cost": "free (local)"
+        },
+        "all": {
+          "judge": "naive",
+          "prompt_version": "v1",
+          "model": "ollama:gemma3:12b",
+          "split": "all",
+          "correct": {
+            "matched": 6,
+            "total": 32,
+            "kappa": -0.0024096385542168677
+          },
+          "supported": {
+            "matched": 24,
+            "total": 32,
+            "kappa": 0.152317880794702
+          },
+          "refusal_ok": {
+            "matched": 7,
+            "total": 8,
+            "kappa": 0.0
+          },
+          "bad_total": 10,
+          "bad_caught": 1,
+          "good_total": 12,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 42500,
+          "output_tokens": 2333,
+          "latency_ms": 543359,
+          "relative_cost": "free (local)"
+        }
+      }
+    },
+    {
+      "name": "calibrated-v1 · ollama:gemma3:12b",
+      "splits": {
+        "dev": {
+          "judge": "calibrated",
+          "prompt_version": "v1",
+          "model": "ollama:gemma3:12b",
+          "split": "dev",
+          "correct": {
+            "matched": 5,
+            "total": 17,
+            "kappa": -0.004926108374384233
+          },
+          "supported": {
+            "matched": 12,
+            "total": 17,
+            "kappa": 0.0
+          },
+          "refusal_ok": {
+            "matched": 3,
+            "total": 3,
+            "kappa": null
+          },
+          "bad_total": 5,
+          "bad_caught": 2,
+          "good_total": 7,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 28838,
+          "output_tokens": 1110,
+          "latency_ms": 288743,
+          "relative_cost": "free (local)"
+        },
+        "test": {
+          "judge": "calibrated",
+          "prompt_version": "v1",
+          "model": "ollama:gemma3:12b",
+          "split": "test",
+          "correct": {
+            "matched": 3,
+            "total": 15,
+            "kappa": 0.04255319148936171
+          },
+          "supported": {
+            "matched": 11,
+            "total": 15,
+            "kappa": 0.0
+          },
+          "refusal_ok": {
+            "matched": 4,
+            "total": 5,
+            "kappa": 0.0
+          },
+          "bad_total": 5,
+          "bad_caught": 0,
+          "good_total": 5,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 27822,
+          "output_tokens": 1102,
+          "latency_ms": 278267,
+          "relative_cost": "free (local)"
+        },
+        "all": {
+          "judge": "calibrated",
+          "prompt_version": "v1",
+          "model": "ollama:gemma3:12b",
+          "split": "all",
+          "correct": {
+            "matched": 8,
+            "total": 32,
+            "kappa": 0.014120667522464698
+          },
+          "supported": {
+            "matched": 23,
+            "total": 32,
+            "kappa": 0.0
+          },
+          "refusal_ok": {
+            "matched": 7,
+            "total": 8,
+            "kappa": 0.0
+          },
+          "bad_total": 10,
+          "bad_caught": 2,
+          "good_total": 12,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 56660,
+          "output_tokens": 2212,
+          "latency_ms": 567010,
+          "relative_cost": "free (local)"
+        }
+      }
+    },
+    {
+      "name": "calibrated-v2 · ollama:gemma3:12b",
+      "splits": {
+        "dev": {
+          "judge": "calibrated",
+          "prompt_version": "v2",
+          "model": "ollama:gemma3:12b",
+          "split": "dev",
+          "correct": {
+            "matched": 9,
+            "total": 17,
+            "kappa": 0.26881720430107525
+          },
+          "supported": {
+            "matched": 13,
+            "total": 17,
+            "kappa": 0.26086956521739085
+          },
+          "refusal_ok": {
+            "matched": 3,
+            "total": 3,
+            "kappa": null
+          },
+          "bad_total": 5,
+          "bad_caught": 5,
+          "good_total": 7,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 30477,
+          "output_tokens": 1179,
+          "latency_ms": 304278,
+          "relative_cost": "free (local)"
+        },
+        "test": {
+          "judge": "calibrated",
+          "prompt_version": "v2",
+          "model": "ollama:gemma3:12b",
+          "split": "test",
+          "correct": {
+            "matched": 4,
+            "total": 15,
+            "kappa": 0.1176470588235294
+          },
+          "supported": {
+            "matched": 11,
+            "total": 15,
+            "kappa": 0.0
+          },
+          "refusal_ok": {
+            "matched": 4,
+            "total": 5,
+            "kappa": 0.0
+          },
+          "bad_total": 5,
+          "bad_caught": 1,
+          "good_total": 5,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 29400,
+          "output_tokens": 1120,
+          "latency_ms": 287027,
+          "relative_cost": "free (local)"
+        },
+        "all": {
+          "judge": "calibrated",
+          "prompt_version": "v2",
+          "model": "ollama:gemma3:12b",
+          "split": "all",
+          "correct": {
+            "matched": 13,
+            "total": 32,
+            "kappa": 0.16483516483516483
+          },
+          "supported": {
+            "matched": 24,
+            "total": 32,
+            "kappa": 0.152317880794702
+          },
+          "refusal_ok": {
+            "matched": 7,
+            "total": 8,
+            "kappa": 0.0
+          },
+          "bad_total": 10,
+          "bad_caught": 6,
+          "good_total": 12,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 59877,
+          "output_tokens": 2299,
+          "latency_ms": 591305,
+          "relative_cost": "free (local)"
+        }
+      }
+    },
+    {
+      "name": "naive-v1 · anthropic:claude-haiku-5-5",
+      "splits": {
+        "dev": {
+          "judge": "naive",
+          "prompt_version": "v1",
+          "model": "anthropic:claude-haiku-5-5",
+          "split": "dev",
+          "correct": {
+            "matched": 13,
+            "total": 17,
+            "kappa": 0.6136363636363634
+          },
+          "supported": {
+            "matched": 16,
+            "total": 17,
+            "kappa": 0.8661417322834645
+          },
+          "refusal_ok": {
+            "matched": 3,
+            "total": 3,
+            "kappa": null
+          },
+          "bad_total": 5,
+          "bad_caught": 5,
+          "good_total": 7,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 31580,
+          "output_tokens": 6171,
+          "latency_ms": 39128,
+          "relative_cost": "-98%"
+        },
+        "test": {
+          "judge": "naive",
+          "prompt_version": "v1",
+          "model": "anthropic:claude-haiku-5-5",
+          "split": "test",
+          "correct": {
+            "matched": 11,
+            "total": 15,
+            "kappa": 0.3939393939393939
+          },
+          "supported": {
+            "matched": 14,
+            "total": 15,
+            "kappa": 0.8148148148148149
+          },
+          "refusal_ok": {
+            "matched": 4,
+            "total": 5,
+            "kappa": 0.0
+          },
+          "bad_total": 5,
+          "bad_caught": 4,
+          "good_total": 5,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 30138,
+          "output_tokens": 6887,
+          "latency_ms": 42533,
+          "relative_cost": "-98%"
+        },
+        "all": {
+          "judge": "naive",
+          "prompt_version": "v1",
+          "model": "anthropic:claude-haiku-5-5",
+          "split": "all",
+          "correct": {
+            "matched": 24,
+            "total": 32,
+            "kappa": 0.5412186379928315
+          },
+          "supported": {
+            "matched": 30,
+            "total": 32,
+            "kappa": 0.8454106280193237
+          },
+          "refusal_ok": {
+            "matched": 7,
+            "total": 8,
+            "kappa": 0.0
+          },
+          "bad_total": 10,
+          "bad_caught": 9,
+          "good_total": 12,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 61718,
+          "output_tokens": 13058,
+          "latency_ms": 81661,
+          "relative_cost": "-98%"
+        }
+      }
+    },
+    {
+      "name": "calibrated-v1 · anthropic:claude-haiku-5-5",
+      "splits": {
+        "dev": {
+          "judge": "calibrated",
+          "prompt_version": "v1",
+          "model": "anthropic:claude-haiku-5-5",
+          "split": "dev",
+          "correct": {
+            "matched": 15,
+            "total": 17,
+            "kappa": 0.7914110429447853
+          },
+          "supported": {
+            "matched": 16,
+            "total": 17,
+            "kappa": 0.8661417322834645
+          },
+          "refusal_ok": {
+            "matched": 3,
+            "total": 3,
+            "kappa": null
+          },
+          "bad_total": 5,
+          "bad_caught": 5,
+          "good_total": 7,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 40880,
+          "output_tokens": 7345,
+          "latency_ms": 45572,
+          "relative_cost": "-97%"
+        },
+        "test": {
+          "judge": "calibrated",
+          "prompt_version": "v1",
+          "model": "anthropic:claude-haiku-5-5",
+          "split": "test",
+          "correct": {
+            "matched": 14,
+            "total": 15,
+            "kappa": 0.8275862068965518
+          },
+          "supported": {
+            "matched": 15,
+            "total": 15,
+            "kappa": 1.0
+          },
+          "refusal_ok": {
+            "matched": 5,
+            "total": 5,
+            "kappa": 1.0
+          },
+          "bad_total": 5,
+          "bad_caught": 5,
+          "good_total": 5,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 39438,
+          "output_tokens": 7820,
+          "latency_ms": 47967,
+          "relative_cost": "-97%"
+        },
+        "all": {
+          "judge": "calibrated",
+          "prompt_version": "v1",
+          "model": "anthropic:claude-haiku-5-5",
+          "split": "all",
+          "correct": {
+            "matched": 29,
+            "total": 32,
+            "kappa": 0.8106508875739645
+          },
+          "supported": {
+            "matched": 31,
+            "total": 32,
+            "kappa": 0.9252336448598131
+          },
+          "refusal_ok": {
+            "matched": 8,
+            "total": 8,
+            "kappa": 1.0
+          },
+          "bad_total": 10,
+          "bad_caught": 10,
+          "good_total": 12,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 80318,
+          "output_tokens": 15165,
+          "latency_ms": 93539,
+          "relative_cost": "-97%"
+        }
+      }
+    },
+    {
+      "name": "calibrated-v2 · anthropic:claude-haiku-5-5",
+      "splits": {
+        "dev": {
+          "judge": "calibrated",
+          "prompt_version": "v2",
+          "model": "anthropic:claude-haiku-5-5",
+          "split": "dev",
+          "correct": {
+            "matched": 15,
+            "total": 17,
+            "kappa": 0.7926829268292681
+          },
+          "supported": {
+            "matched": 16,
+            "total": 17,
+            "kappa": 0.8661417322834645
+          },
+          "refusal_ok": {
+            "matched": 3,
+            "total": 3,
+            "kappa": null
+          },
+          "bad_total": 5,
+          "bad_caught": 5,
+          "good_total": 7,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 43216,
+          "output_tokens": 5885,
+          "latency_ms": 40301,
+          "relative_cost": "-97%"
+        },
+        "test": {
+          "judge": "calibrated",
+          "prompt_version": "v2",
+          "model": "anthropic:claude-haiku-5-5",
+          "split": "test",
+          "correct": {
+            "matched": 13,
+            "total": 15,
+            "kappa": 0.6938775510204083
+          },
+          "supported": {
+            "matched": 14,
+            "total": 15,
+            "kappa": 0.8148148148148149
+          },
+          "refusal_ok": {
+            "matched": 5,
+            "total": 5,
+            "kappa": 1.0
+          },
+          "bad_total": 5,
+          "bad_caught": 5,
+          "good_total": 5,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 41642,
+          "output_tokens": 5275,
+          "latency_ms": 36550,
+          "relative_cost": "-97%"
+        },
+        "all": {
+          "judge": "calibrated",
+          "prompt_version": "v2",
+          "model": "anthropic:claude-haiku-5-5",
+          "split": "all",
+          "correct": {
+            "matched": 28,
+            "total": 32,
+            "kappa": 0.7557251908396947
+          },
+          "supported": {
+            "matched": 30,
+            "total": 32,
+            "kappa": 0.8454106280193237
+          },
+          "refusal_ok": {
+            "matched": 8,
+            "total": 8,
+            "kappa": 1.0
+          },
+          "bad_total": 10,
+          "bad_caught": 10,
+          "good_total": 12,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 84858,
+          "output_tokens": 11160,
+          "latency_ms": 76851,
+          "relative_cost": "-97%"
+        }
+      }
+    },
+    {
+      "name": "naive-v1 · anthropic:claude-sonnet-5-5",
+      "splits": {
+        "dev": {
+          "judge": "naive",
+          "prompt_version": "v1",
+          "model": "anthropic:claude-sonnet-5-5",
+          "split": "dev",
+          "correct": {
+            "matched": 14,
+            "total": 17,
+            "kappa": 0.6982248520710058
+          },
+          "supported": {
+            "matched": 15,
+            "total": 17,
+            "kappa": 0.7166666666666666
+          },
+          "refusal_ok": {
+            "matched": 3,
+            "total": 3,
+            "kappa": null
+          },
+          "bad_total": 5,
+          "bad_caught": 5,
+          "good_total": 7,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 31580,
+          "output_tokens": 2494,
+          "latency_ms": 33283,
+          "relative_cost": "-70%"
+        },
+        "test": {
+          "judge": "naive",
+          "prompt_version": "v1",
+          "model": "anthropic:claude-sonnet-5-5",
+          "split": "test",
+          "correct": {
+            "matched": 11,
+            "total": 15,
+            "kappa": 0.22077922077922033
+          },
+          "supported": {
+            "matched": 14,
+            "total": 15,
+            "kappa": 0.8148148148148149
+          },
+          "refusal_ok": {
+            "matched": 4,
+            "total": 5,
+            "kappa": 0.0
+          },
+          "bad_total": 5,
+          "bad_caught": 4,
+          "good_total": 5,
+          "false_alarms": 1,
+          "no_verdict": 0,
+          "input_tokens": 30138,
+          "output_tokens": 2643,
+          "latency_ms": 33502,
+          "relative_cost": "-67%"
+        },
+        "all": {
+          "judge": "naive",
+          "prompt_version": "v1",
+          "model": "anthropic:claude-sonnet-5-5",
+          "split": "all",
+          "correct": {
+            "matched": 25,
+            "total": 32,
+            "kappa": 0.5581854043392505
+          },
+          "supported": {
+            "matched": 29,
+            "total": 32,
+            "kappa": 0.76
+          },
+          "refusal_ok": {
+            "matched": 7,
+            "total": 8,
+            "kappa": 0.0
+          },
+          "bad_total": 10,
+          "bad_caught": 9,
+          "good_total": 12,
+          "false_alarms": 1,
+          "no_verdict": 0,
+          "input_tokens": 61718,
+          "output_tokens": 5137,
+          "latency_ms": 66785,
+          "relative_cost": "-68%"
+        }
+      }
+    },
+    {
+      "name": "calibrated-v1 · anthropic:claude-sonnet-5-5",
+      "splits": {
+        "dev": {
+          "judge": "calibrated",
+          "prompt_version": "v1",
+          "model": "anthropic:claude-sonnet-5-5",
+          "split": "dev",
+          "correct": {
+            "matched": 13,
+            "total": 17,
+            "kappa": 0.5853658536585364
+          },
+          "supported": {
+            "matched": 16,
+            "total": 17,
+            "kappa": 0.8661417322834645
+          },
+          "refusal_ok": {
+            "matched": 3,
+            "total": 3,
+            "kappa": null
+          },
+          "bad_total": 5,
+          "bad_caught": 5,
+          "good_total": 7,
+          "false_alarms": 1,
+          "no_verdict": 0,
+          "input_tokens": 40880,
+          "output_tokens": 2541,
+          "latency_ms": 32233,
+          "relative_cost": "-63%"
+        },
+        "test": {
+          "judge": "calibrated",
+          "prompt_version": "v1",
+          "model": "anthropic:claude-sonnet-5-5",
+          "split": "test",
+          "correct": {
+            "matched": 13,
+            "total": 15,
+            "kappa": 0.6052631578947367
+          },
+          "supported": {
+            "matched": 15,
+            "total": 15,
+            "kappa": 1.0
+          },
+          "refusal_ok": {
+            "matched": 5,
+            "total": 5,
+            "kappa": 1.0
+          },
+          "bad_total": 5,
+          "bad_caught": 5,
+          "good_total": 5,
+          "false_alarms": 1,
+          "no_verdict": 0,
+          "input_tokens": 39438,
+          "output_tokens": 3110,
+          "latency_ms": 36517,
+          "relative_cost": "-58%"
+        },
+        "all": {
+          "judge": "calibrated",
+          "prompt_version": "v1",
+          "model": "anthropic:claude-sonnet-5-5",
+          "split": "all",
+          "correct": {
+            "matched": 26,
+            "total": 32,
+            "kappa": 0.6081632653061224
+          },
+          "supported": {
+            "matched": 31,
+            "total": 32,
+            "kappa": 0.9252336448598131
+          },
+          "refusal_ok": {
+            "matched": 8,
+            "total": 8,
+            "kappa": 1.0
+          },
+          "bad_total": 10,
+          "bad_caught": 10,
+          "good_total": 12,
+          "false_alarms": 2,
+          "no_verdict": 0,
+          "input_tokens": 80318,
+          "output_tokens": 5651,
+          "latency_ms": 68750,
+          "relative_cost": "-60%"
+        }
+      }
+    },
+    {
+      "name": "calibrated-v2 · anthropic:claude-sonnet-5-5",
+      "splits": {
+        "dev": {
+          "judge": "calibrated",
+          "prompt_version": "v2",
+          "model": "anthropic:claude-sonnet-5-5",
+          "split": "dev",
+          "correct": {
+            "matched": 15,
+            "total": 17,
+            "kappa": 0.7926829268292681
+          },
+          "supported": {
+            "matched": 15,
+            "total": 17,
+            "kappa": 0.7166666666666666
+          },
+          "refusal_ok": {
+            "matched": 3,
+            "total": 3,
+            "kappa": null
+          },
+          "bad_total": 5,
+          "bad_caught": 5,
+          "good_total": 7,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 43216,
+          "output_tokens": 2557,
+          "latency_ms": 31872,
+          "relative_cost": "-61%"
+        },
+        "test": {
+          "judge": "calibrated",
+          "prompt_version": "v2",
+          "model": "anthropic:claude-sonnet-5-5",
+          "split": "test",
+          "correct": {
+            "matched": 14,
+            "total": 15,
+            "kappa": 0.8275862068965518
+          },
+          "supported": {
+            "matched": 15,
+            "total": 15,
+            "kappa": 1.0
+          },
+          "refusal_ok": {
+            "matched": 5,
+            "total": 5,
+            "kappa": 1.0
+          },
+          "bad_total": 5,
+          "bad_caught": 5,
+          "good_total": 5,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 41642,
+          "output_tokens": 2354,
+          "latency_ms": 30146,
+          "relative_cost": "-59%"
+        },
+        "all": {
+          "judge": "calibrated",
+          "prompt_version": "v2",
+          "model": "anthropic:claude-sonnet-5-5",
+          "split": "all",
+          "correct": {
+            "matched": 29,
+            "total": 32,
+            "kappa": 0.8106508875739645
+          },
+          "supported": {
+            "matched": 30,
+            "total": 32,
+            "kappa": 0.8454106280193237
+          },
+          "refusal_ok": {
+            "matched": 8,
+            "total": 8,
+            "kappa": 1.0
+          },
+          "bad_total": 10,
+          "bad_caught": 10,
+          "good_total": 12,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 84858,
+          "output_tokens": 4911,
+          "latency_ms": 62018,
+          "relative_cost": "-60%"
+        }
+      }
+    },
+    {
+      "name": "naive-v1 · anthropic:claude-opus-5-5",
+      "splits": {
+        "dev": {
+          "judge": "naive",
+          "prompt_version": "v1",
+          "model": "anthropic:claude-opus-5-5",
+          "split": "dev",
+          "correct": {
+            "matched": 14,
+            "total": 17,
+            "kappa": 0.6751592356687898
+          },
+          "supported": {
+            "matched": 16,
+            "total": 17,
+            "kappa": 0.8495575221238938
+          },
+          "refusal_ok": {
+            "matched": 3,
+            "total": 3,
+            "kappa": null
+          },
+          "bad_total": 5,
+          "bad_caught": 5,
+          "good_total": 7,
+          "false_alarms": 1,
+          "no_verdict": 0,
+          "input_tokens": 31580,
+          "output_tokens": 5954,
+          "latency_ms": 64387,
+          "relative_cost": "-15%"
+        },
+        "test": {
+          "judge": "naive",
+          "prompt_version": "v1",
+          "model": "anthropic:claude-opus-5-5",
+          "split": "test",
+          "correct": {
+            "matched": 11,
+            "total": 15,
+            "kappa": 0.3939393939393939
+          },
+          "supported": {
+            "matched": 14,
+            "total": 15,
+            "kappa": 0.8148148148148149
+          },
+          "refusal_ok": {
+            "matched": 4,
+            "total": 5,
+            "kappa": 0.0
+          },
+          "bad_total": 5,
+          "bad_caught": 4,
+          "good_total": 5,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 30138,
+          "output_tokens": 4819,
+          "latency_ms": 52998,
+          "relative_cost": "-16%"
+        },
+        "all": {
+          "judge": "naive",
+          "prompt_version": "v1",
+          "model": "anthropic:claude-opus-5-5",
+          "split": "all",
+          "correct": {
+            "matched": 25,
+            "total": 32,
+            "kappa": 0.5581854043392505
+          },
+          "supported": {
+            "matched": 30,
+            "total": 32,
+            "kappa": 0.8341968911917098
+          },
+          "refusal_ok": {
+            "matched": 7,
+            "total": 8,
+            "kappa": 0.0
+          },
+          "bad_total": 10,
+          "bad_caught": 9,
+          "good_total": 12,
+          "false_alarms": 1,
+          "no_verdict": 0,
+          "input_tokens": 61718,
+          "output_tokens": 10773,
+          "latency_ms": 117385,
+          "relative_cost": "-16%"
+        }
+      }
+    },
+    {
+      "name": "calibrated-v1 · anthropic:claude-opus-5-5",
+      "splits": {
+        "dev": {
+          "judge": "calibrated",
+          "prompt_version": "v1",
+          "model": "anthropic:claude-opus-5-5",
+          "split": "dev",
+          "correct": {
+            "matched": 13,
+            "total": 17,
+            "kappa": 0.5107913669064748
+          },
+          "supported": {
+            "matched": 16,
+            "total": 17,
+            "kappa": 0.8661417322834645
+          },
+          "refusal_ok": {
+            "matched": 3,
+            "total": 3,
+            "kappa": null
+          },
+          "bad_total": 5,
+          "bad_caught": 5,
+          "good_total": 7,
+          "false_alarms": 3,
+          "no_verdict": 0,
+          "input_tokens": 40880,
+          "output_tokens": 6326,
+          "latency_ms": 70058,
+          "relative_cost": "most expensive"
+        },
+        "test": {
+          "judge": "calibrated",
+          "prompt_version": "v1",
+          "model": "anthropic:claude-opus-5-5",
+          "split": "test",
+          "correct": {
+            "matched": 15,
+            "total": 15,
+            "kappa": 1.0
+          },
+          "supported": {
+            "matched": 14,
+            "total": 15,
+            "kappa": 0.8421052631578948
+          },
+          "refusal_ok": {
+            "matched": 5,
+            "total": 5,
+            "kappa": 1.0
+          },
+          "bad_total": 5,
+          "bad_caught": 5,
+          "good_total": 5,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 39438,
+          "output_tokens": 5055,
+          "latency_ms": 55225,
+          "relative_cost": "most expensive"
+        },
+        "all": {
+          "judge": "calibrated",
+          "prompt_version": "v1",
+          "model": "anthropic:claude-opus-5-5",
+          "split": "all",
+          "correct": {
+            "matched": 28,
+            "total": 32,
+            "kappa": 0.6966824644549763
+          },
+          "supported": {
+            "matched": 30,
+            "total": 32,
+            "kappa": 0.8552036199095022
+          },
+          "refusal_ok": {
+            "matched": 8,
+            "total": 8,
+            "kappa": 1.0
+          },
+          "bad_total": 10,
+          "bad_caught": 10,
+          "good_total": 12,
+          "false_alarms": 3,
+          "no_verdict": 0,
+          "input_tokens": 80318,
+          "output_tokens": 11381,
+          "latency_ms": 125283,
+          "relative_cost": "most expensive"
+        }
+      }
+    },
+    {
+      "name": "calibrated-v2 · anthropic:claude-opus-5-5",
+      "splits": {
+        "dev": {
+          "judge": "calibrated",
+          "prompt_version": "v2",
+          "model": "anthropic:claude-opus-5-5",
+          "split": "dev",
+          "correct": {
+            "matched": 15,
+            "total": 17,
+            "kappa": 0.7748344370860926
+          },
+          "supported": {
+            "matched": 15,
+            "total": 17,
+            "kappa": 0.7166666666666666
+          },
+          "refusal_ok": {
+            "matched": 3,
+            "total": 3,
+            "kappa": null
+          },
+          "bad_total": 5,
+          "bad_caught": 5,
+          "good_total": 7,
+          "false_alarms": 1,
+          "no_verdict": 0,
+          "input_tokens": 43216,
+          "output_tokens": 4924,
+          "latency_ms": 55875,
+          "relative_cost": "-6%"
+        },
+        "test": {
+          "judge": "calibrated",
+          "prompt_version": "v2",
+          "model": "anthropic:claude-opus-5-5",
+          "split": "test",
+          "correct": {
+            "matched": 13,
+            "total": 15,
+            "kappa": 0.6938775510204083
+          },
+          "supported": {
+            "matched": 15,
+            "total": 15,
+            "kappa": 1.0
+          },
+          "refusal_ok": {
+            "matched": 5,
+            "total": 5,
+            "kappa": 1.0
+          },
+          "bad_total": 5,
+          "bad_caught": 5,
+          "good_total": 5,
+          "false_alarms": 0,
+          "no_verdict": 0,
+          "input_tokens": 41642,
+          "output_tokens": 3613,
+          "latency_ms": 44384,
+          "relative_cost": "-8%"
+        },
+        "all": {
+          "judge": "calibrated",
+          "prompt_version": "v2",
+          "model": "anthropic:claude-opus-5-5",
+          "split": "all",
+          "correct": {
+            "matched": 28,
+            "total": 32,
+            "kappa": 0.7387755102040816
+          },
+          "supported": {
+            "matched": 30,
+            "total": 32,
+            "kappa": 0.8454106280193237
+          },
+          "refusal_ok": {
+            "matched": 8,
+            "total": 8,
+            "kappa": 1.0
+          },
+          "bad_total": 10,
+          "bad_caught": 10,
+          "good_total": 12,
+          "false_alarms": 1,
+          "no_verdict": 0,
+          "input_tokens": 84858,
+          "output_tokens": 8537,
+          "latency_ms": 100259,
+          "relative_cost": "-7%"
+        }
+      }
+    }
+  ]
+}
